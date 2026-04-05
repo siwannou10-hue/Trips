@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Οδηγός Ταξιδιού 2026 🌍</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#1A2A4A; --gold:#F4A61A; --gold-light:#FFF3D0;
+    --bg:#F0F4F8; --white:#FFFFFF; --text:#1A1A2E; --muted:#64748B;
+    --green:#15803D; --green-bg:#DCFCE7;
+    --warn-bg:#FEF9C3; --warn:#92400E;
+    --tip-bg:#E0F2FE; --tip:#0369A1;
+    --radius:14px; --shadow:0 3px 16px rgba(0,0,0,0.09);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);padding-bottom:80px}
+
+  /* HEADER */
+  .header{background:var(--navy);padding:14px 16px 12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+  .h-title{font-family:'Fredoka One',cursive;color:var(--gold);font-size:21px;line-height:1}
+  .h-sub{color:#A9CCE3;font-size:11px;font-weight:700;margin-bottom:8px}
+  .prog-wrap{height:6px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+  .prog-bar{height:100%;background:linear-gradient(90deg,var(--gold),#ffcc44);border-radius:99px;transition:width .5s}
+  .prog-lbl{color:#A9CCE3;font-size:10px;margin-top:3px;text-align:right}
+
+  /* TABS */
+  .tabs-wrap{overflow-x:auto;padding:10px 12px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs-wrap::-webkit-scrollbar{display:none}
+  .tabs{display:flex;gap:7px;padding-bottom:3px}
+  .tab{flex-shrink:0;padding:7px 13px;border-radius:99px;border:2px solid transparent;font-family:'Fredoka One',cursive;font-size:13px;cursor:pointer;transition:all .2s;background:var(--white);color:var(--muted);box-shadow:0 2px 6px rgba(0,0,0,.08);white-space:nowrap;display:flex;align-items:center;gap:5px}
+  .tab.active{color:var(--white);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .tab-prog{font-size:10px;background:rgba(255,255,255,.25);padding:1px 5px;border-radius:99px}
+
+  /* PANELS */
+  .panel{display:none;padding:10px 12px 0}
+  .panel.active{display:block}
+
+  /* DAY HEADER */
+  .day-hdr{border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;color:var(--white);box-shadow:var(--shadow)}
+  .day-hdr-top{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  .day-emoji{font-size:26px}
+  .day-title{font-family:'Fredoka One',cursive;font-size:17px;line-height:1.2}
+  .day-date{font-size:11px;opacity:.75}
+  .day-route{font-size:10px;opacity:.65;margin-top:5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .day-prog-wrap{height:4px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:10px;overflow:hidden}
+  .day-prog-bar{height:100%;background:rgba(255,255,255,.85);border-radius:99px;transition:width .4s}
+
+  /* SCHEDULE TABLE */
+  .schedule{background:var(--white);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+  .schedule-title{padding:10px 14px 8px;font-family:'Fredoka One',cursive;font-size:14px;border-bottom:1px solid var(--bg)}
+  .srow{display:grid;grid-template-columns:52px 28px 1fr auto;align-items:start;gap:0;padding:9px 12px;border-bottom:1px solid var(--bg);cursor:pointer;transition:background .15s;position:relative}
+  .srow:last-child{border-bottom:none}
+  .srow:active{background:#F8FAFC}
+  .srow.done{opacity:.55}
+  .srow.done .s-activity{text-decoration:line-through;color:var(--muted)}
+  .s-time{font-family:'Fredoka One',cursive;font-size:13px;color:var(--muted);padding-top:1px}
+  .s-icon{font-size:16px;text-align:center;padding-top:1px}
+  .s-main{padding:0 8px}
+  .s-activity{font-weight:800;font-size:13px;line-height:1.3}
+  .s-note{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.4}
+  .s-dur{font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap;padding-top:2px}
+  .s-check{width:22px;height:22px;border-radius:50%;border:2px solid #CBD5E1;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .2s;font-size:12px;margin-left:6px}
+  .srow.done .s-check{background:var(--green);border-color:var(--green);color:var(--white)}
+  .s-confirmed{display:inline-block;background:#DCFCE7;color:var(--green);font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;margin-left:4px}
+
+  /* WARN / TIP BOXES */
+  .warn-box{background:var(--warn-bg);border-radius:var(--radius);padding:11px 14px;margin-bottom:8px;font-size:12px;font-weight:700;color:var(--warn);line-height:1.6}
+  .warn-box p+p{margin-top:5px}
+  .tip-box{background:var(--tip-bg);border-radius:var(--radius);padding:11px 14px;margin-bottom:8px;font-size:12px;font-weight:700;color:var(--tip);line-height:1.6}
+  .tip-box p+p{margin-top:5px}
+
+  /* FIFA BOX */
+  .fifa-box{background:linear-gradient(135deg,#1a2a4a,#2d4a7a);border-radius:var(--radius);padding:11px 14px;margin-bottom:8px;color:var(--white);font-size:12px;font-weight:700;line-height:1.7}
+  .fifa-title{color:var(--gold);font-family:'Fredoka One',cursive;font-size:13px;margin-bottom:4px}
+
+  /* ACTIONS TABLE */
+  .actions-box{background:var(--white);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+  .actions-title{padding:10px 14px 8px;font-family:'Fredoka One',cursive;font-size:14px;border-bottom:1px solid var(--bg)}
+  .arow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 12px;border-bottom:1px solid var(--bg);cursor:pointer;transition:background .15s}
+  .arow:last-child{border-bottom:none}
+  .arow:active{background:#F8FAFC}
+  .arow.done{opacity:.55}
+  .arow.done .a-action{text-decoration:line-through;color:var(--muted)}
+  .a-left{display:flex;align-items:flex-start;gap:8px}
+  .a-check{width:22px;height:22px;border-radius:50%;border:2px solid #CBD5E1;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .2s;font-size:12px}
+  .arow.done .a-check{background:var(--green);border-color:var(--green);color:var(--white)}
+  .a-action{font-weight:800;font-size:12.5px;line-height:1.35}
+  .a-contact{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+  .a-when{font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap;text-align:right;padding-top:2px}
+  .a-confirmed{background:var(--green-bg);color:var(--green)}
+
+  /* CHECKLIST SECTION */
+  .checklist-section{padding:10px 12px 0}
+  .checklist-header{font-family:'Fredoka One',cursive;font-size:16px;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .cl-group{background:var(--white);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+  .cl-group-title{padding:9px 14px 7px;font-family:'Fredoka One',cursive;font-size:13px;border-bottom:1px solid var(--bg)}
+  .cl-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:9px 12px;border-bottom:1px solid var(--bg);cursor:pointer;transition:background .15s}
+  .cl-row:last-child{border-bottom:none}
+  .cl-row:active{background:#F8FAFC}
+  .cl-row.done{opacity:.6}
+  .cl-row.done .cl-action{text-decoration:line-through;color:var(--muted)}
+  .cl-check{width:22px;height:22px;border-radius:50%;border:2px solid #CBD5E1;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:12px}
+  .cl-row.done .cl-check{background:var(--green);border-color:var(--green);color:var(--white)}
+  .cl-action{font-weight:800;font-size:12.5px;line-height:1.35}
+  .cl-contact{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+  .cl-when{font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap;text-align:right;padding-top:2px}
+  .badge-confirmed{display:inline-block;background:var(--green-bg);color:var(--green);font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px}
+  .badge-before{display:inline-block;background:#EDE9FE;color:#6D28D9;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px}
+  .badge-evening{display:inline-block;background:#FEF3C7;color:#92400E;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px}
+
+  /* RAIN SECTION */
+  .rain-section{padding:10px 12px 0}
+  .rain-header{font-family:'Fredoka One',cursive;font-size:16px;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .rain-card{background:var(--white);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+  .rain-day{padding:9px 14px 7px;font-family:'Fredoka One',cursive;font-size:13px;border-bottom:1px solid var(--bg)}
+  .rain-plans{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .rain-plan{padding:10px 12px;font-size:11.5px;font-weight:600;line-height:1.55;color:var(--text)}
+  .rain-plan:first-child{border-right:1px solid var(--bg)}
+  .rain-plan-title{font-weight:800;font-size:12px;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+  .rain-tip-box{background:var(--tip-bg);border-radius:var(--radius);padding:11px 14px;margin-bottom:10px;font-size:12px;font-weight:700;color:var(--tip);line-height:1.6}
+
+  /* TIPS SECTION */
+  .tips-section{padding:10px 12px 0}
+  .tips-header{font-family:'Fredoka One',cursive;font-size:16px;color:var(--navy);margin-bottom:8px}
+  .tips-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .tip-item{background:var(--white);border-radius:var(--radius);padding:11px 14px;box-shadow:var(--shadow);display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+  .tip-icon{font-size:18px}
+  .tip-label{font-weight:800;font-size:13px;color:var(--navy)}
+  .tip-text{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.5}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:var(--white);padding:9px 18px;border-radius:99px;font-weight:800;font-size:13px;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+  .pop{animation:pop .22s ease}
+
+  .section-divider{height:1px;background:var(--bg);margin:4px 0 8px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="h-title">🌍 Οδηγός Ταξιδιού 2026</div>
+  <div class="h-sub">22–27 Ιουνίου · Ελβετία · Μέλανας Δρυμός · Αλσατία · 7 άτομα</div>
+  <div class="prog-wrap"><div class="prog-bar" id="gbar" style="width:0%"></div></div>
+  <div class="prog-lbl" id="glbl">0 δραστηριότητες ολοκληρώθηκαν</div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" id="tab-1" onclick="sw(1)" style="background:#1B6CA8;border-color:#1B6CA8;color:#fff">✈️ Ημ.1 <span class="tab-prog" id="tp-1">0/10</span></button>
+    <button class="tab" id="tab-2" onclick="sw(2)">🌲 Ημ.2 <span class="tab-prog" id="tp-2">0/10</span></button>
+    <button class="tab" id="tab-3" onclick="sw(3)">🦁 Ημ.3 <span class="tab-prog" id="tp-3">0/10</span></button>
+    <button class="tab" id="tab-4" onclick="sw(4)">🎢 Ημ.4 <span class="tab-prog" id="tp-4">0/17</span></button>
+    <button class="tab" id="tab-5" onclick="sw(5)">🍷 Ημ.5 <span class="tab-prog" id="tp-5">0/17</span></button>
+    <button class="tab" id="tab-6" onclick="sw(6)">🍫 Ημ.6 <span class="tab-prog" id="tp-6">0/14</span></button>
+    <button class="tab" id="tab-cl" onclick="sw('cl')">✅ Checklist</button>
+    <button class="tab" id="tab-rain" onclick="sw('rain')">🌧️ Βροχή</button>
+    <button class="tab" id="tab-tips" onclick="sw('tips')">💡 Tips</button>
+  </div>
+</div>
+
+<!-- ═══ DAY 1 ═══ -->
+<div class="panel active" id="panel-1">
+  <div class="day-hdr" style="background:linear-gradient(135deg,#1B6CA8,#1560a0)">
+    <div class="day-hdr-top"><div class="day-emoji">✈️</div><div><div class="day-title">Ημέρα 1 · ZRH → Rhine Falls → Titisee</div><div class="day-date">Δευτέρα, 22 Ιουνίου</div></div></div>
+    <div class="day-route">Ζυρίχη (ZRH) → Rhine Falls → Titisee-Neustadt</div>
+    <div class="day-prog-wrap"><div class="day-prog-bar" id="dp-1" style="width:0%"></div></div>
+  </div>
+  <div class="schedule">
+    <div class="schedule-title" style="color:#1B6CA8">📅 Πρόγραμμα</div>
+    <div class="srow" onclick="tog(this,'d1-1')"><div class="s-time">14:00</div><div class="s-icon">✈️</div><div class="s-main"><div class="s-activity">Προσγείωση ZRH</div><div class="s-note">Buffer αν καθυστερήσει πτήση</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d1-1"></div></div></div>
+    <div class="srow" onclick="tog(this,'d1-2')"><div class="s-time">14:30</div><div class="s-icon">🧳</div><div class="s-main"><div class="s-activity">Αποσκευές + Customs</div><div class="s-note">Με 7 άτομα υπολόγισε 30'</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d1-2"></div></div></div>
+    <div class="srow" onclick="tog(this,'d1-3')"><div class="s-time">14:45</div><div class="s-icon">🛒</div><div class="s-main"><div class="s-activity">Migros (Level 0)</div><div class="s-note">Νερά, σνακ, φρούτα</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">20'</div><div class="s-check" id="d1-3"></div></div></div>
+    <div class="srow" onclick="tog(this,'d1-4')"><div class="s-time">15:10</div><div class="s-icon">🚗</div><div class="s-main"><div class="s-activity">Europcar T6 (Level 1)</div><div class="s-note">Παραλαβή · φόρτωση αποσκευών · Φωτογράφισε παντού!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d1-4"></div></div></div>
+    <div class="srow" onclick="tog(this,'d1-5')"><div class="s-time">15:40</div><div class="s-icon">🚗</div><div class="s-main"><div class="s-activity">Αναχώρηση → Rhine Falls</div><div class="s-note">50 km · ~40'</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d1-5"></div></div></div>
+    <div class="srow" onclick="tog(this,'d1-6')"><div class="s-time">16:20</div><div class="s-icon">🌊</div><div class="s-main"><div class="s-activity">Schloss Laufen – Rhine Falls</div><div class="s-note">Πλατφόρμες + γυάλινος ανελκυστήρας · 5.30€/άτομο + 5€ parking</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">70'</div><div class="s-check" id="d1-6"></div></div></div>
+    <div class="srow" onclick="tog(this,'d1-7')"><div class="s-time">17:50</div><div class="s-icon">🚗</div><div class="s-main"><div class="s-activity">Αναχώρηση → Titisee</div><div class="s-note">68 km · ~60'</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d1-7"></div></div></div>
+    <div class="srow" onclick="tog(this,'d1-8')"><div class="s-time">18:50</div><div class="s-icon">🏠</div><div class="s-main"><div class="s-activity">Άφιξη Altenweg 10</div><div class="s-note">Check-in, ξεκούραση</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d1-8"></div></div></div>
+    <div class="srow" onclick="tog(this,'d1-9')"><div class="s-time">19:30</div><div class="s-icon">🍔</div><div class="s-main"><div class="s-activity">Φαγητό (McDonald's ή Spiga d'Oro ή Salenhof)</div><div class="s-note">Titiseestrasse 13 · ανοιχτό έως 24:00</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d1-9"></div></div></div>
+    <div class="srow" onclick="tog(this,'d1-10')"><div class="s-time">20:00</div><div class="s-icon">🛁</div><div class="s-main"><div class="s-activity">Badeparadies Schwarzwald (προαιρετικό)</div><div class="s-note">Adults only · ανοιχτό έως 22:00</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d1-10"></div></div></div>
+  </div>
+  <div class="tip-box"><p>💡 Lidl: 5 km από Altenweg για πρωινό ψώνια</p></div>
+  <div class="actions-box">
+    <div class="actions-title" style="color:#1B6CA8">📋 Actions βράδυ Ημέρας 1</div>
+    <div class="arow" onclick="togA(this,'a1-1')"><div class="a-left"><div class="a-check" id="a1-1"></div><div><div class="a-action">Κλείσε Fundorena 14:00-15:30 (κάλτσες x7)</div><div class="a-contact">fundorena.de</div></div></div><div class="a-when">Βράδυ Ημ.1</div></div>
+    <div class="arow" onclick="togA(this,'a1-2')"><div class="a-left"><div class="a-check" id="a1-2"></div><div><div class="a-action">Κράτηση βραδινού Ημ.2: Spiga d'Oro / Salenhof</div><div class="a-contact">+49 7651 2314 · +49 7651 7110</div></div></div><div class="a-when">Βράδυ Ημ.1</div></div>
+    <div class="arow" onclick="togA(this,'a1-3')"><div class="a-left"><div class="a-check" id="a1-3"></div><div><div class="a-action">Laser Tag Titisee (προαιρετικό)</div><div class="a-contact">Titisee Lasertag</div></div></div><div class="a-when">Βράδυ Ημ.1</div></div>
+  </div>
+  <div class="fifa-box"><div class="fifa-title">⚽ FIFA World Cup 2026</div><p>19:00 Αργεντινή 🇦🇷 vs Αυστρία 🇦🇹</p><p>23:00 Γαλλία 🇫🇷 vs [Νικητής Play-off]</p></div>
+</div>
+
+<!-- ═══ DAY 2 ═══ -->
+<div class="panel" id="panel-2">
+  <div class="day-hdr" style="background:linear-gradient(135deg,#2D7D4F,#236640)">
+    <div class="day-hdr-top"><div class="day-emoji">🌲</div><div><div class="day-title">Ημέρα 2 · Black Forest I</div><div class="day-date">Τρίτη, 23 Ιουνίου</div></div></div>
+    <div class="day-route">Ravenna Gorge → Steinwasen → Feldbergbahn → Fundorena → Goldener Hirsch</div>
+    <div class="day-prog-wrap"><div class="day-prog-bar" id="dp-2" style="width:0%"></div></div>
+  </div>
+  <div class="schedule">
+    <div class="schedule-title" style="color:#2D7D4F">📅 Πρόγραμμα</div>
+    <div class="srow" onclick="tog(this,'d2-1')"><div class="s-time">08:30</div><div class="s-icon">🍳</div><div class="s-main"><div class="s-activity">Πρωινό Altenweg</div><div class="s-note">Φτιάξτε snacks/νερά για το πάρκο</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d2-1"></div></div></div>
+    <div class="srow" onclick="tog(this,'d2-2')"><div class="s-time">09:00</div><div class="s-icon">🚗</div><div class="s-main"><div class="s-activity">→ Ravenna Gorge</div><div class="s-note">10'</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">10'</div><div class="s-check" id="d2-2"></div></div></div>
+    <div class="srow" onclick="tog(this,'d2-3')"><div class="s-time">09:10</div><div class="s-icon">📸</div><div class="s-main"><div class="s-activity">Ravenna Gorge</div><div class="s-note">Φωτογραφίες · σύντομο περπάτημα · Γέφυρα 224μ!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">20'</div><div class="s-check" id="d2-3"></div></div></div>
+    <div class="srow" onclick="tog(this,'d2-4')"><div class="s-time">09:30</div><div class="s-icon">🚗</div><div class="s-main"><div class="s-activity">→ Steinwasen Park</div><div class="s-note">15'</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">15'</div><div class="s-check" id="d2-4"></div></div></div>
+    <div class="srow" onclick="tog(this,'d2-5')"><div class="s-time">10:00</div><div class="s-icon">🎢</div><div class="s-main"><div class="s-activity">Steinwasen Park</div><div class="s-note">Alpine coaster → Ζώα → Indoor · Parking δωρεάν!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">2h</div><div class="s-check" id="d2-5"></div></div></div>
+    <div class="srow" onclick="tog(this,'d2-6')"><div class="s-time">12:20</div><div class="s-icon">🌊</div><div class="s-main"><div class="s-activity">Todtnau Waterfall + Suspension Bridge</div><div class="s-note">Εντυπωσιακή στάση</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">20'</div><div class="s-check" id="d2-6"></div></div></div>
+    <div class="srow" onclick="tog(this,'d2-7')"><div class="s-time">12:45</div><div class="s-icon">🍕</div><div class="s-main"><div class="s-activity">Pizzeria Bella Italia Todtnau</div><div class="s-note">⭐4.5 · Feldbergstrasse 2</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">75'</div><div class="s-check" id="d2-7"></div></div></div>
+    <div class="srow" onclick="tog(this,'d2-8')"><div class="s-time">14:15</div><div class="s-icon">🚡</div><div class="s-main"><div class="s-activity">Feldbergbahn Τελεφερίκ</div><div class="s-note">Ανοιχτό 09:00-16:30 ✅ · 1.493μ. υψόμετρο!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">60'</div><div class="s-check" id="d2-8"></div></div></div>
+    <div class="srow" onclick="tog(this,'d2-9')"><div class="s-time">15:30</div><div class="s-icon">🏃</div><div class="s-main"><div class="s-activity">FUNDORENA <span class="s-confirmed">✅ ΚΛΕΙΣΜΕΝΟ</span></div><div class="s-note">Τραμπολίνο + rope climbing · Κάλτσες x7!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">90'</div><div class="s-check" id="d2-9"></div></div></div>
+    <div class="srow" onclick="tog(this,'d2-10')"><div class="s-time">19:30</div><div class="s-icon">🍽️</div><div class="s-main"><div class="s-activity">Goldener Hirsch <span class="s-confirmed">✅ ΚΡΑΤΗΣΗ 23/6</span></div><div class="s-note">+49 7651 9362031 · 7 άτομα</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">60'</div><div class="s-check" id="d2-10"></div></div></div>
+  </div>
+  <div class="tip-box"><p>💡 Κάλτσες Fundorena: x7 — φέρε από σπίτι ή αγόρασε εκεί.</p></div>
+  <div class="actions-box">
+    <div class="actions-title" style="color:#2D7D4F">📋 Actions βράδυ Ημέρας 2</div>
+    <div class="arow done" onclick="togA(this,'a2-1')"><div class="a-left"><div class="a-check a-confirmed" id="a2-1">✓</div><div><div class="a-action">✅ Rothaus 24/6 · 12:30 · 7 άτομα</div><div class="a-contact">+49 7748 5229600</div></div></div><div class="a-when"><span class="badge-confirmed">ΕΠΙΒΕΒ.</span></div></div>
+    <div class="arow done" onclick="togA(this,'a2-2')"><div class="a-left"><div class="a-check a-confirmed" id="a2-2">✓</div><div><div class="a-action">✅ Goldener Hirsch 19:30 · 7 άτομα · 23/6</div><div class="a-contact">+49 7651 9362031</div></div></div><div class="a-when"><span class="badge-confirmed">ΕΠΙΒΕΒ.</span></div></div>
+  </div>
+  <div class="warn-box"><p>⚠️ Rothaus: Αργός service χωρίς κράτηση — μπορεί να φας 30'+ αναμονή.</p><p>⚠️ Goldener Hirsch 24/6: Ακύρωσε την backup κράτηση απόψε (23/6) στο +49 7651 9362031.</p></div>
+  <div class="fifa-box"><div class="fifa-title">⚽ FIFA World Cup 2026</div><p>19:00 Πορτογαλία 🇵🇹 vs Ουζμπεκιστάν</p><p>22:00 Αγγλία 🏴󠁧󠁢󠁥󠁮󠁧󠁿 vs Γκάνα 🇬🇭</p></div>
+</div>
+
+<!-- ═══ DAY 3 ═══ -->
+<div class="panel" id="panel-3">
+  <div class="day-hdr" style="background:linear-gradient(135deg,#B45309,#9a4708)">
+    <div class="day-hdr-top"><div class="day-emoji">🦁</div><div><div class="day-title">Ημέρα 3 · Black Forest II</div><div class="day-date">Τετάρτη, 24 Ιουνίου</div></div></div>
+    <div class="day-route">Spasspark → Rothaus → Tatzmania → Βαρκάδα Titisee</div>
+    <div class="day-prog-wrap"><div class="day-prog-bar" id="dp-3" style="width:0%"></div></div>
+  </div>
+  <div class="schedule">
+    <div class="schedule-title" style="color:#B45309">📅 Πρόγραμμα</div>
+    <div class="srow" onclick="tog(this,'d3-1')"><div class="s-time">08:30</div><div class="s-icon">🍳</div><div class="s-main"><div class="s-activity">Πρωινό Altenweg</div><div class="s-note">Χαλαρά</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d3-1"></div></div></div>
+    <div class="srow" onclick="tog(this,'d3-2')"><div class="s-time">09:30</div><div class="s-icon">🎮</div><div class="s-main"><div class="s-activity">Spasspark Hochschwarzwald</div><div class="s-note">Tube bahn must! · Ανοιχτό 09:30 ✅ · Football-Golf!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">2h</div><div class="s-check" id="d3-2"></div></div></div>
+    <div class="srow" onclick="tog(this,'d3-3')"><div class="s-time">12:00</div><div class="s-icon">🍺</div><div class="s-main"><div class="s-activity">Brauereigasthof Rothaus <span class="s-confirmed">✅ ΚΡΑΤΗΣΗ</span></div><div class="s-note">Ανοίγει 12:00 · Käsespätzle, Haxn · 12:30 · 7 άτομα</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">80'</div><div class="s-check" id="d3-3"></div></div></div>
+    <div class="srow" onclick="tog(this,'d3-4')"><div class="s-time">13:45</div><div class="s-icon">🦁</div><div class="s-main"><div class="s-activity">Tatzmania</div><div class="s-note">Λιοντάρια, τίγρεις, roller coaster · Κλείνει 17:00 ✅</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">3h</div><div class="s-check" id="d3-4"></div></div></div>
+    <div class="srow" onclick="tog(this,'d3-5')"><div class="s-time">17:20</div><div class="s-icon">🚿</div><div class="s-main"><div class="s-activity">Ντους & αλλαγή</div><div class="s-note"></div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d3-5"></div></div></div>
+    <div class="srow" onclick="tog(this,'d3-6')"><div class="s-time">18:00</div><div class="s-icon">🚤</div><div class="s-main"><div class="s-activity">Βαρκάδα Titisee</div><div class="s-note">Drubba/Schweizer · Με HochschwarzwaldCard ΔΩΡΕΑΝ!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">60'</div><div class="s-check" id="d3-6"></div></div></div>
+    <div class="srow" onclick="tog(this,'d3-7')"><div class="s-time">19:30</div><div class="s-icon">🏊</div><div class="s-main"><div class="s-activity">Badeparadies Schwarzwald (~2h)</div><div class="s-note">300μ από κατάλυμα · 23 τσουλήθρες!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">2h</div><div class="s-check" id="d3-7"></div></div></div>
+    <div class="srow" onclick="tog(this,'d3-8')"><div class="s-time">21:30</div><div class="s-icon">😴</div><div class="s-main"><div class="s-activity">Παιδιά ύπνος</div><div class="s-note">Νωρίς — αύριο Europa Park, αναχώρηση 07:45!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d3-8"></div></div></div>
+  </div>
+  <div class="warn-box"><p>⚠️ Rothaus: Αργός service χωρίς κράτηση — μπορεί να φας 30'+ αναμονή.</p><p>⚠️ Goldener Hirsch 24/6: Ακύρωσε την backup κράτηση απόψε στο +49 7651 9362031.</p></div>
+  <div class="tip-box"><p>💡 HochschwarzwaldCard: Βαρκάδα Titisee ΔΩΡΕΑΝ!</p></div>
+  <div class="fifa-box"><div class="fifa-title">⚽ FIFA World Cup 2026</div><p>21:00 Ελβετία 🇨🇭 vs Καναδάς 🇨🇦</p><p>21:00 [Play-off] vs Κατάρ 🇶🇦</p></div>
+</div>
+
+<!-- ═══ DAY 4 ═══ -->
+<div class="panel" id="panel-4">
+  <div class="day-hdr" style="background:linear-gradient(135deg,#7C3AED,#6b2fd4)">
+    <div class="day-hdr-top"><div class="day-emoji">🎢</div><div><div class="day-title">Ημέρα 4 · Europa Park</div><div class="day-date">Πέμπτη, 25 Ιουνίου</div></div></div>
+    <div class="day-route">Full Day · Arthur · Pirates · Voletarium · Silver Star</div>
+    <div class="day-prog-wrap"><div class="day-prog-bar" id="dp-4" style="width:0%"></div></div>
+  </div>
+  <div class="schedule">
+    <div class="schedule-title" style="color:#7C3AED">📅 Πρόγραμμα</div>
+    <div class="srow" onclick="tog(this,'d4-1')"><div class="s-time">07:45</div><div class="s-icon">🚗</div><div class="s-main"><div class="s-activity">Αναχώρηση Titisee → Europa Park</div><div class="s-note">53 km · Ξεκινήστε νωρίς για parking στις 08:45</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">55'</div><div class="s-check" id="d4-1"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-2')"><div class="s-time">08:45</div><div class="s-icon">🅿️</div><div class="s-main"><div class="s-activity">Parking Europa Park</div><div class="s-note">10€ · Πάρτε νερά από το αυτοκίνητο!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d4-2"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-3')"><div class="s-time">09:00</div><div class="s-icon">📱</div><div class="s-main"><div class="s-activity">Είσοδος + App + VL 1</div><div class="s-note">🔥 ΑΜΕΣΩΣ: Κλείσε VL Pirates in Batavia για ~11:30</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">5'</div><div class="s-check" id="d4-3"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-4')"><div class="s-time">09:10</div><div class="s-icon">🚀</div><div class="s-main"><div class="s-activity">Arthur – In the Minimoys</div><div class="s-note">Germany zone · Σπριντ αμέσως μετά την είσοδο</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">50'</div><div class="s-check" id="d4-4"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-5')"><div class="s-time">10:00</div><div class="s-icon">🏎️</div><div class="s-main"><div class="s-activity">Silverstone Race Track</div><div class="s-note">England zone · Παιδιά οδηγούν μόνα τους!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d4-5"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-6')"><div class="s-time">10:30</div><div class="s-icon">🎯</div><div class="s-main"><div class="s-activity">Grand Prix EDventure</div><div class="s-note">Luxembourg zone · ⭐ ΝΕΟΤΑΤΟ! · 3D dark ride</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d4-6"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-7')"><div class="s-time">11:30</div><div class="s-icon">🏴‍☠️</div><div class="s-main"><div class="s-activity">Pirates in Batavia ✅ VL 1</div><div class="s-note">Holland zone · Μπαίνετε αμέσως!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">5'</div><div class="s-check" id="d4-7"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-8')"><div class="s-time">11:35</div><div class="s-icon">📱</div><div class="s-main"><div class="s-activity">App Action – VL 2</div><div class="s-note">🔥 Κλείσε Voletarium VL για ~17:15</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d4-8"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-9')"><div class="s-time">12:15</div><div class="s-icon">🏰</div><div class="s-main"><div class="s-activity">Limerick Castle</div><div class="s-note">Ireland zone · RESET ΠΑΙΔΙΩΝ</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">45'</div><div class="s-check" id="d4-9"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-10')"><div class="s-time">13:00</div><div class="s-icon">🎭</div><div class="s-main"><div class="s-activity">Zorro Stunt Show</div><div class="s-note">Spain zone · 15' νωρίτερα για καλές θέσεις</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">45'</div><div class="s-check" id="d4-10"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-11')"><div class="s-time">13:45</div><div class="s-icon">🍽️</div><div class="s-main"><div class="s-activity">Lunch – Mykonos Restaurant</div><div class="s-note">Greece zone · Φαγητό με ελληνική ατμόσφαιρα</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">60'</div><div class="s-check" id="d4-11"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-12')"><div class="s-time">14:45</div><div class="s-icon">🌊</div><div class="s-main"><div class="s-activity">Abenteuer Atlantis</div><div class="s-note">Greece zone · Laser game · Ιδανικό για 5χρονο</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d4-12"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-13')"><div class="s-time">15:15</div><div class="s-icon">🚣</div><div class="s-main"><div class="s-activity">Fjord Rafting</div><div class="s-note">⚠️ Θα βραχείτε! · Αλλαξιές στο locker</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d4-13"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-14')"><div class="s-time">16:00</div><div class="s-icon">🐋</div><div class="s-main"><div class="s-activity">Whale Adventures</div><div class="s-note">Iceland zone · Water cannons · Πυροβολάς άλλες βάρκες!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d4-14"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-15')"><div class="s-time">16:30</div><div class="s-icon">🎉</div><div class="s-main"><div class="s-activity">Ed's Parade</div><div class="s-note">Σταθείτε δεξιά μπροστά στο Voletarium</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d4-15"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-16')"><div class="s-time">17:15</div><div class="s-icon">🌍</div><div class="s-main"><div class="s-activity">VOLETARIUM ✅ VL 2</div><div class="s-note">🔥 Highlight της ημέρας! · Flying simulator</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">45'</div><div class="s-check" id="d4-16"></div></div></div>
+    <div class="srow" onclick="tog(this,'d4-17')"><div class="s-time">19:30</div><div class="s-icon">🚗</div><div class="s-main"><div class="s-activity">Αναχώρηση → Ibis Colmar Centre</div><div class="s-note">Refuel E.Leclerc καθοδόν · Άφιξη ~20:20</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">50'</div><div class="s-check" id="d4-17"></div></div></div>
+  </div>
+  <div class="warn-box"><p>⚠️ VL ΣΤΡΑΤΗΓΙΚΗ: (1) 09:00 κλείσε VL Pirates ~11:30 · (2) 11:35 αμέσως κλείσε VL Voletarium ~17:15.</p><p>⚠️ ΝΕΡΟ RIDES: Fjord + Whale back-to-back = αλλαγή ρούχων μία φορά. Locker πρωί (~€5-8).</p><p>⚠️ MUST RIDES: Arthur + Pirates + Voletarium.</p><p>⚠️ MOOD: Mood παιδιών &gt; Πρόγραμμα. Γκρίνια → Limerick Castle ή Παγωτό αμέσως!</p></div>
+  <div class="tip-box"><p>💡 Europa Park App: Live wait times + VirtualLine. Κατέβασε πριν φύγεις.</p><p>💡 Εισιτήρια: Αγόρασε online ~25 Μαΐου.</p></div>
+  <div class="fifa-box"><div class="fifa-title">⚽ FIFA World Cup 2026</div><p>22:00 Κουρασάο 🇨🇼 vs Ακτή Ελεφαντοστού 🇨🇮</p><p>22:00 Ισημερινός 🇪🇨 vs Γερμανία 🇩🇪</p></div>
+</div>
+
+<!-- ═══ DAY 5 ═══ -->
+<div class="panel" id="panel-5">
+  <div class="day-hdr" style="background:linear-gradient(135deg,#9D174D,#84123f)">
+    <div class="day-hdr-top"><div class="day-emoji">🍷</div><div><div class="day-title">Ημέρα 5 · Αλσατία</div><div class="day-date">Παρασκευή, 26 Ιουνίου</div></div></div>
+    <div class="day-route">Colmar · Eguisheim · Riquewihr · Μαϊμούδες · Κάστρο</div>
+    <div class="day-prog-wrap"><div class="day-prog-bar" id="dp-5" style="width:0%"></div></div>
+  </div>
+  <div class="schedule">
+    <div class="schedule-title" style="color:#9D174D">📅 Πρόγραμμα</div>
+    <div class="srow" onclick="tog(this,'d5-1')"><div class="s-time">09:00</div><div class="s-icon">☕</div><div class="s-main"><div class="s-activity">L'Artemise café</div><div class="s-note">Rue des Ecoles 10 · ⭐4.5 · Ανοιχτό Παρασκευή 09:00 ✅</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">45'</div><div class="s-check" id="d5-1"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-2')"><div class="s-time">10:00</div><div class="s-icon">🚤</div><div class="s-main"><div class="s-activity">Βαρκάδα Little Venice (Sweet Narcisse)</div><div class="s-note">⭐4.5 · ΜΟΝΟ ΜΕΤΡΗΤΑ! · 9€ ενήλικες / 4€ παιδιά</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d5-2"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-3')"><div class="s-time">10:35</div><div class="s-icon">🚶</div><div class="s-main"><div class="s-activity">Explore Κολμάρ</div><div class="s-note">Maison Pfister · Rue des Marchands · Koifhus</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">40'</div><div class="s-check" id="d5-3"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-4')"><div class="s-time">11:30</div><div class="s-icon">🏘️</div><div class="s-main"><div class="s-activity">Eguisheim</div><div class="s-note">Κυκλικό μεσαιωνικό χωριό · Chateau Saint-Leon · Πολύ φωτογενές</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">40'</div><div class="s-check" id="d5-4"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-5')"><div class="s-time">12:35</div><div class="s-icon">🍽️</div><div class="s-main"><div class="s-activity">Restaurant le Médiéval (Riquewihr)</div><div class="s-note">Tarte flambée · Rue du Gen. de Gaulle · Parking δυτικά ΔΩΡΕΑΝ</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">55'</div><div class="s-check" id="d5-5"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-6')"><div class="s-time">13:30</div><div class="s-icon">🍷</div><div class="s-main"><div class="s-activity">Frédéric Engel & Sons</div><div class="s-note">Rue des Remparts · ⭐4.8 · Riesling ~€15</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">10'</div><div class="s-check" id="d5-6"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-7')"><div class="s-time">13:40</div><div class="s-icon">🍷</div><div class="s-main"><div class="s-activity">Famille Hugel</div><div class="s-note">⭐4.5 · Δωρεάν γευσιγνωσία! · Gewürztraminer + Pinot Gris ~€20</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">10'</div><div class="s-check" id="d5-7"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-8')"><div class="s-time">13:50</div><div class="s-icon">🍷</div><div class="s-main"><div class="s-activity">Domaine Jung Gustave</div><div class="s-note">⭐4.8 · Ανοιχτό Παρ. 13:30-19:00 · Muscat ~€14</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">10'</div><div class="s-check" id="d5-8"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-9')"><div class="s-time">14:00</div><div class="s-icon">🍷</div><div class="s-main"><div class="s-activity">Dopff au Moulin</div><div class="s-note">⭐4.8 · Crémant d'Alsace · Τελευταίο, κοντά στο parking</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">10'</div><div class="s-check" id="d5-9"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-10')"><div class="s-time">14:45</div><div class="s-icon">🐒</div><div class="s-main"><div class="s-activity">La Montagne des Singes</div><div class="s-note">⭐4.5 · 250 μαϊμούδες Barbary macaques ελεύθερες! · Popcorn!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">90'</div><div class="s-check" id="d5-10"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-11')"><div class="s-time">16:25</div><div class="s-icon">🏰</div><div class="s-main"><div class="s-activity">Château du Haut-Koenigsbourg</div><div class="s-note">⭐4.7 · Τελευταία είσοδος 17:00 ✅ · Βλέπεις 3 χώρες!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">95'</div><div class="s-check" id="d5-11"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-12')"><div class="s-time">18:40</div><div class="s-icon">🏨</div><div class="s-main"><div class="s-activity">Ibis Colmar Centre – Ξεκούραση</div><div class="s-note">Ντους · αλλαγή · ξεκούραση πριν το βράδυ</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">45'</div><div class="s-check" id="d5-12"></div></div></div>
+    <div class="srow" onclick="tog(this,'d5-13')"><div class="s-time">19:30</div><div class="s-icon">🍽️</div><div class="s-main"><div class="s-activity">Les Bateliers ή Kraken</div><div class="s-note">Les Bateliers ⭐4.6 · ΔΕΝ δέχεται κρατήσεις · Πήγαινε 19:30 ακριβώς</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d5-13"></div></div></div>
+  </div>
+  <div class="warn-box"><p>⚠️ Sweet Narcisse: ΜΟΝΟ μετρητά · έχε €60-70 έτοιμα · κλείσε 1 εβδομάδα πριν.</p><p>⚠️ Les Bateliers: ΔΕΝ δέχεται κρατήσεις — πήγαινε ακριβώς 19:30 ή Kraken.</p><p>⚠️ Κάστρο: ανηφόρα στο parking στενή — οδήγα αργά με T6.</p></div>
+  <div class="tip-box"><p>💡 Monkey Mountain: Popcorn στην είσοδο για τις μαϊμούδες!</p><p>💡 Οινοποιεία: Δεν χρειάζεται κράτηση — απλά μπαίνεις.</p></div>
+  <div class="actions-box">
+    <div class="actions-title" style="color:#9D174D">📋 Actions πριν αναχώρηση</div>
+    <div class="arow" onclick="togA(this,'a5-1')"><div class="a-left"><div class="a-check" id="a5-1"></div><div><div class="a-action">Κλείσε Sweet Narcisse 10:00 (7 άτομα)</div><div class="a-contact">sweet-narcisse.fr · +33 3 89 41 01 94</div></div></div><div class="a-when">1 εβδ. πριν</div></div>
+    <div class="arow" onclick="togA(this,'a5-2')"><div class="a-left"><div class="a-check" id="a5-2"></div><div><div class="a-action">Αγόρασε εισιτήρια Haut-Koenigsbourg online</div><div class="a-contact">haut-koenigsbourg.fr</div></div></div><div class="a-when">Πριν φύγεις</div></div>
+    <div class="arow" onclick="togA(this,'a5-3')"><div class="a-left"><div class="a-check" id="a5-3"></div><div><div class="a-action">Επιβεβαίωσε ωράριο Monkey Mountain Ιουνίου</div><div class="a-contact">montagnedessinges.com</div></div></div><div class="a-when">Πριν φύγεις</div></div>
+    <div class="arow" onclick="togA(this,'a5-4')"><div class="a-left"><div class="a-check" id="a5-4"></div><div><div class="a-action">Guided tasting Dopff au Moulin (προαιρετικό)</div><div class="a-contact">+33 3 89 49 09 69</div></div></div><div class="a-when">Αν θέλετε</div></div>
+  </div>
+  <div class="fifa-box"><div class="fifa-title">⚽ FIFA World Cup 2026</div><p>21:00 Νορβηγία 🇳🇴 vs Γαλλία 🇫🇷</p><p>21:00 Σενεγάλη 🇸🇳 vs [Νικητής Play-off]</p></div>
+</div>
+
+<!-- ═══ DAY 6 ═══ -->
+<div class="panel" id="panel-6">
+  <div class="day-hdr" style="background:linear-gradient(135deg,#0F766E,#0c645d)">
+    <div class="day-hdr-top"><div class="day-emoji">🍫</div><div><div class="day-title">Ημέρα 6 · Ζυρίχη & Επιστροφή</div><div class="day-date">Σάββατο, 27 Ιουνίου</div></div></div>
+    <div class="day-route">Κολμάρ → Ζυρίχη · FIFA · Lindt · Πτήση 22:20</div>
+    <div class="day-prog-wrap"><div class="day-prog-bar" id="dp-6" style="width:0%"></div></div>
+  </div>
+  <div class="schedule">
+    <div class="schedule-title" style="color:#0F766E">📅 Πρόγραμμα</div>
+    <div class="srow" onclick="tog(this,'d6-1')"><div class="s-time">07:00</div><div class="s-icon">🚗</div><div class="s-main"><div class="s-activity">Αναχώρηση Κολμάρ</div><div class="s-note">Φωτογράφισε καύσιμα ΠΡΙΝ φύγεις!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d6-1"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-2')"><div class="s-time">07:45</div><div class="s-icon">⛽</div><div class="s-main"><div class="s-activity">Refuel AVIA Flughafenstrasse</div><div class="s-note">Τελευταία φθηνή ευκαιρία · ΚΡΑΤΑ ΑΠΟΔΕΙΞΗ!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">10'</div><div class="s-check" id="d6-2"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-3')"><div class="s-time">09:00</div><div class="s-icon">🅿️</div><div class="s-main"><div class="s-activity">Parking P3 · Europcar Return</div><div class="s-note">Φωτογράφισε T6 παντού πριν παραδώσεις</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">30'</div><div class="s-check" id="d6-3"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-4')"><div class="s-time">09:35</div><div class="s-icon">🎫</div><div class="s-main"><div class="s-activity">Ενεργοποίηση Zurich Card</div><div class="s-note">Στο αεροδρόμιο · τρένα + τραμ + μουσεία included · Εξοικονομεί 200+ CHF!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">5'</div><div class="s-check" id="d6-4"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-5')"><div class="s-time">09:45</div><div class="s-icon">🚆</div><div class="s-main"><div class="s-activity">Τρένο ZRH → Zurich HB</div><div class="s-note">S2/S24/IR · κάθε 10-15'</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">15'</div><div class="s-check" id="d6-5"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-6')"><div class="s-time">10:25</div><div class="s-icon">⚽</div><div class="s-main"><div class="s-activity">FIFA Museum</div><div class="s-note">⭐4.4 · Με Zurich Card ΔΩΡΕΑΝ · World Cup trophy!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">85'</div><div class="s-check" id="d6-6"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-7')"><div class="s-time">12:10</div><div class="s-icon">🚡</div><div class="s-main"><div class="s-activity">Polybahn + θέα ETH</div><div class="s-note">⭐4.6 · ~2 CHF · 2' ανάβαση</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">20'</div><div class="s-check" id="d6-7"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-8')"><div class="s-time">12:35</div><div class="s-icon">🍽️</div><div class="s-main"><div class="s-activity">Lunch Coop St. Annahof</div><div class="s-note">Self-service · γρήγορο · φθηνό</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">45'</div><div class="s-check" id="d6-8"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-9')"><div class="s-time">13:25</div><div class="s-icon">⛪</div><div class="s-main"><div class="s-activity">Fraumünster</div><div class="s-note">⭐4.5 · Chagall βιτρό · Με Zurich Card ΔΩΡΕΑΝ</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">20'</div><div class="s-check" id="d6-9"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-10')"><div class="s-time">13:50</div><div class="s-icon">🚶</div><div class="s-main"><div class="s-activity">Περπάτημα → Bürkliplatz</div><div class="s-note">Κατά μήκος της λίμνης</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">15'</div><div class="s-check" id="d6-10"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-11')"><div class="s-time">14:35</div><div class="s-icon">🚢</div><div class="s-main"><div class="s-activity">Βαρκάδα → Kilchberg (Line 3731)</div><div class="s-note">Δεξιά πλευρά · Με Zurich Card ΔΩΡΕΑΝ</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">40'</div><div class="s-check" id="d6-11"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-12')"><div class="s-time">15:15</div><div class="s-icon">🍫</div><div class="s-main"><div class="s-activity">LINDT Home of Chocolate <span class="s-confirmed">✅ ΚΡΑΤΗΣΗ</span></div><div class="s-note">⭐4.6 · 9μ. σοκολατένια βρύση! · ΜΗΝ αργήσεις!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">90'</div><div class="s-check" id="d6-12"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-13')"><div class="s-time">16:45</div><div class="s-icon">🛍️</div><div class="s-main"><div class="s-activity">Lindt Café & Shop</div><div class="s-note">Αγορές · υπολόγισε ουρά ταμείου</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">45'</div><div class="s-check" id="d6-13"></div></div></div>
+    <div class="srow" onclick="tog(this,'d6-14')"><div class="s-time">22:20</div><div class="s-icon">✈️</div><div class="s-main"><div class="s-activity">ΑΝΑΧΩΡΗΣΗ 🎉</div><div class="s-note">Τρένο S24 Kilchberg→ZRH 17:36 ή 17:51 · Άφιξη αεροδρόμιο ~18:05 · Καλό ταξίδι!</div></div><div style="display:flex;align-items:start;gap:4px"><div class="s-dur">—</div><div class="s-check" id="d6-14"></div></div></div>
+  </div>
+  <div class="warn-box"><p>⚠️ Lindt: Booking confirmed = συγκεκριμένη ώρα εισόδου — ΜΗΝ αργήσεις.</p></div>
+  <div class="tip-box"><p>💡 Zurich Card εξοικονομεί 200+ CHF για 7 άτομα (FIFA + Fraumünster + βαρκάδα + μεταφορές).</p></div>
+</div>
+
+<!-- ═══ CHECKLIST ═══ -->
+<div class="panel" id="panel-cl">
+  <div style="padding:4px 0 8px"><div class="checklist-header">✅ Master Checklist Κρατήσεων</div></div>
+  <div class="cl-group">
+    <div class="cl-group-title" style="color:#6D28D9">🟣 Πριν Αναχώρηση</div>
+    <div class="cl-row" onclick="togCL(this,'cl-1')"><div class="cl-check" id="cl-1"></div><div><div class="cl-action">Εισιτήρια Europa Park (7 άτομα)</div><div class="cl-contact">europapark.com</div></div><div><div class="cl-when"><span class="badge-before">~25 Μαΐου</span></div></div></div>
+    <div class="cl-row done" onclick="togCL(this,'cl-2')"><div class="cl-check" id="cl-2">✓</div><div><div class="cl-action">✅ Κράτηση Lindt Home of Chocolate</div><div class="cl-contact">lindt-home-of-chocolate.ch</div></div><div><div class="cl-when"><span class="badge-confirmed">ΕΠΙΒΕΒ.</span></div></div></div>
+    <div class="cl-row" onclick="togCL(this,'cl-3')"><div class="cl-check" id="cl-3"></div><div><div class="cl-action">Κράτηση Sweet Narcisse (βαρκάδα Κολμάρ)</div><div class="cl-contact">sweet-narcisse.fr · +33 3 89 41 01 94</div></div><div><div class="cl-when"><span class="badge-evening">1 εβδ. πριν</span></div></div></div>
+    <div class="cl-row" onclick="togCL(this,'cl-4')"><div class="cl-check" id="cl-4"></div><div><div class="cl-action">Εισιτήρια Haut-Koenigsbourg online</div><div class="cl-contact">haut-koenigsbourg.fr</div></div><div><div class="cl-when"><span class="badge-before">Πριν φύγεις</span></div></div></div>
+    <div class="cl-row" onclick="togCL(this,'cl-5')"><div class="cl-check" id="cl-5"></div><div><div class="cl-action">Επιβεβαίωσε ωράριο Monkey Mountain Ιουνίου</div><div class="cl-contact">montagnedessinges.com</div></div><div><div class="cl-when"><span class="badge-before">Πριν φύγεις</span></div></div></div>
+    <div class="cl-row" onclick="togCL(this,'cl-6')"><div class="cl-check" id="cl-6"></div><div><div class="cl-action">Guided tasting Dopff au Moulin (προαιρετικό)</div><div class="cl-contact">+33 3 89 49 09 69</div></div><div><div class="cl-when"><span class="badge-before">Αν θέλετε</span></div></div></div>
+    <div class="cl-row" onclick="togCL(this,'cl-7')"><div class="cl-check" id="cl-7"></div><div><div class="cl-action">Κατέβασε Google Maps offline (Αλσατία + Μέλανα Δρυμό)</div><div class="cl-contact">Προφίλ → Offline χάρτες</div></div><div><div class="cl-when"><span class="badge-before">Πριν φύγεις</span></div></div></div>
+    <div class="cl-row" onclick="togCL(this,'cl-8')"><div class="cl-check" id="cl-8"></div><div><div class="cl-action">Κατέβασε Europa Park App</div><div class="cl-contact">App Store / Google Play</div></div><div><div class="cl-when"><span class="badge-before">Πριν φύγεις</span></div></div></div>
+  </div>
+  <div class="cl-group">
+    <div class="cl-group-title" style="color:#92400E">🟠 Βράδυ Ημέρας 1</div>
+    <div class="cl-row" onclick="togCL(this,'cl-9')"><div class="cl-check" id="cl-9"></div><div><div class="cl-action">Fundorena 14:00-15:30 (κάλτσες x7)</div><div class="cl-contact">fundorena.de</div></div><div><div class="cl-when"><span class="badge-evening">Βράδυ Ημ.1</span></div></div></div>
+    <div class="cl-row" onclick="togCL(this,'cl-10')"><div class="cl-check" id="cl-10"></div><div><div class="cl-action">Κράτηση Spiga d'Oro Ημέρα 2 (7 άτομα)</div><div class="cl-contact">+49 7651 2314</div></div><div><div class="cl-when"><span class="badge-evening">Βράδυ Ημ.1</span></div></div></div>
+    <div class="cl-row" onclick="togCL(this,'cl-11')"><div class="cl-check" id="cl-11"></div><div><div class="cl-action">Laser Tag Titisee (προαιρετικό)</div><div class="cl-contact">Titisee Lasertag</div></div><div><div class="cl-when"><span class="badge-evening">Βράδυ Ημ.1</span></div></div></div>
+  </div>
+  <div class="cl-group">
+    <div class="cl-group-title" style="color:#15803D">🟢 Επιβεβαιωμένα</div>
+    <div class="cl-row done" onclick="togCL(this,'cl-12')"><div class="cl-check" id="cl-12">✓</div><div><div class="cl-action">✅ Goldener Hirsch 23/6 · 19:30 · 7 άτομα</div><div class="cl-contact">+49 7651 9362031</div></div><div><div class="cl-when"><span class="badge-confirmed">ΕΠΙΒΕΒ.</span></div></div></div>
+    <div class="cl-row done" onclick="togCL(this,'cl-13')"><div class="cl-check" id="cl-13">✓</div><div><div class="cl-action">✅ Europcar VW T6 · 7 άτομα</div><div class="cl-contact">europcar.com</div></div><div><div class="cl-when"><span class="badge-confirmed">ΕΠΙΒΕΒ.</span></div></div></div>
+    <div class="cl-row done" onclick="togCL(this,'cl-14')"><div class="cl-check" id="cl-14">✓</div><div><div class="cl-action">✅ Κατάλυμα Altenweg 10 · Titisee · 3 νύχτες</div><div class="cl-contact">Titisee-Neustadt</div></div><div><div class="cl-when"><span class="badge-confirmed">ΕΠΙΒΕΒ.</span></div></div></div>
+    <div class="cl-row done" onclick="togCL(this,'cl-15')"><div class="cl-check" id="cl-15">✓</div><div><div class="cl-action">✅ Ibis Colmar · 1 νύχτα (26/6)</div><div class="cl-contact">Colmar</div></div><div><div class="cl-when"><span class="badge-confirmed">ΕΠΙΒΕΒ.</span></div></div></div>
+    <div class="cl-row done" onclick="togCL(this,'cl-16')"><div class="cl-check" id="cl-16">✓</div><div><div class="cl-action">✅ Rothaus 24/6 · 12:30 · 7 άτομα</div><div class="cl-contact">+49 7748 5229600</div></div><div><div class="cl-when"><span class="badge-confirmed">ΕΠΙΒΕΒ.</span></div></div></div>
+  </div>
+  <div class="tip-box"><p>💡 Βγάλε CHF για Ημέρες 1 &amp; 6. Sweet Narcisse + Bootshaus: ΜΟΝΟ μετρητά. Ενημέρωσε την τράπεζά σου για CH/DE/FR.</p></div>
+</div>
+
+<!-- ═══ RAIN ═══ -->
+<div class="panel" id="panel-rain">
+  <div style="padding:4px 0 8px"><div class="rain-header">🌧️ Εναλλακτικά Βροχής</div></div>
+  <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px">Plan B = ελαφριά βροχή · Plan C = καταρρακτώδης</div>
+  <div class="rain-card">
+    <div class="rain-day" style="color:#1B6CA8">✈️ Ημέρα 1 · Δευτέρα 22/6</div>
+    <div class="rain-plans">
+      <div class="rain-plan"><div class="rain-plan-title">🌧️ Plan B</div>Schloss Laufen με αδιάβροχα — στεγασμένες πλατφόρμες. Συνέχισε κανονικά.</div>
+      <div class="rain-plan"><div class="rain-plan-title">⛈️ Plan C</div>Παράλειψε Rhine Falls. Απευθείας Titisee. Badeparadies Schwarzwald (300m): 23 τσουλήθρες indoor, 09:00-22:00, ~20€/ενήλικα.</div>
+    </div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-day" style="color:#2D7D4F">🌲 Ημέρα 2 · Τρίτη 23/6</div>
+    <div class="rain-plans">
+      <div class="rain-plan"><div class="rain-plan-title">🌧️ Plan B</div>Steinwasen (ζώα δεν νοιάζονται!) + Fundorena 100% indoor. Αλλαγή σειράς: Fundorena πρωί, Steinwasen μεσημέρι.</div>
+      <div class="rain-plan"><div class="rain-plan-title">⛈️ Plan C</div>Παράλειψε Steinwasen + Ravenna Gorge. Fundorena ολοημέρα. Βράδυ: Badeparadies — κρατά 7 παιδιά χαρούμενα 8+ ώρες.</div>
+    </div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-day" style="color:#B45309">🦁 Ημέρα 3 · Τετάρτη 24/6</div>
+    <div class="rain-plans">
+      <div class="rain-plan"><div class="rain-plan-title">🌧️ Plan B</div>Tatzmania (εσωτερικά ζώα) + Rothaus κανονικά. Spasspark tube bahn outdoor — εναλλακτικά Freiburg: Augustinermuseum + Münster.</div>
+      <div class="rain-plan"><div class="rain-plan-title">⛈️ Plan C</div>Spasspark: παράλειψε. Freiburg full day: Augustinermuseum (δωρεάν) + Historisches Kaufhaus + Altstadt. Tatzmania μόνο αν σταματά η βροχή.</div>
+    </div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-day" style="color:#7C3AED">🎢 Ημέρα 4 · Πέμπτη 25/6</div>
+    <div class="rain-plans">
+      <div class="rain-plan"><div class="rain-plan-title">🌧️ Plan B</div>Europa Park λειτουργεί κανονικά στη βροχή — μάλιστα μικρότερες ουρές! Ξεκίνα με Arthur/Voletarium (indoor).</div>
+      <div class="rain-plan"><div class="rain-plan-title">⛈️ Plan C</div>Storm-proof ημέρα. Απόλυτα κανένα πρόβλημα. Μόνο skip: Fjord Rafting + Silver Star outdoor. Φέρε αλλαξιές.</div>
+    </div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-day" style="color:#9D174D">🍷 Ημέρα 5 · Παρασκευή 26/6</div>
+    <div class="rain-plans">
+      <div class="rain-plan"><div class="rain-plan-title">🌧️ Plan B</div>Sweet Narcisse: ακύρωσε. Eguisheim με ομπρέλες. Riquewihr οινοποιεία: 100% indoor. Μαϊμούδες: παιδιά αγαπούν βροχή! Κάστρο: στεγασμένο.</div>
+      <div class="rain-plan"><div class="rain-plan-title">⛈️ Plan C</div>Sweet Narcisse + Μαϊμούδες: ακύρωσε. Colmar Altstadt (στεγασμένες αψίδες) + Riquewihr + Κάστρο. Musée d'Unterlinden Colmar ⭐4.6.</div>
+    </div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-day" style="color:#0F766E">🍫 Ημέρα 6 · Σάββατο 27/6</div>
+    <div class="rain-plans">
+      <div class="rain-plan"><div class="rain-plan-title">🌧️ Plan B</div>Βαρκάδα λίμνης: ακύρωσε. Αντικατάσταση: Landesmuseum Zürich (δωρεάν Zurich Card). FIFA + Fraumünster + Lindt: 100% indoor.</div>
+      <div class="rain-plan"><div class="rain-plan-title">⛈️ Plan C</div>Βαρκάδα + Polybahn: παράλειψε. Swiss National Museum (δωρεάν, εξαιρετικό για παιδιά). Η πιο storm-proof ημέρα του ταξιδιού.</div>
+    </div>
+  </div>
+  <div class="rain-tip-box"><p>💡 Badeparadies Schwarzwald (300m από κατάλυμα): η καλύτερη εναλλακτική Ημερών 1-3. Ανοιχτό 365 ημέρες, 09:00-22:00.</p><p>💡 Europa Park (Ημ.4) + Lindt/FIFA/Fraumünster (Ημ.6): 100% storm-proof χωρίς αλλαγές.</p><p>💡 Εφαρμογή καιρού: Weather.com ή Windy.com για πρόγνωση ανά ώρα.</p></div>
+</div>
+
+<!-- ═══ TIPS ═══ -->
+<div class="panel" id="panel-tips">
+  <div style="padding:4px 0 8px"><div class="tips-header">💡 Quick Tips</div></div>
+  <div class="tips-grid">
+    <div class="tip-item"><div class="tip-icon">🚗</div><div><div class="tip-label">Αυτοκίνητο</div><div class="tip-text">Φωτογράφισε καύσιμα + αυτοκίνητο κατά παραλαβή και παράδοση. Με T6 οι εταιρείες είναι αυστηρές.</div></div></div>
+    <div class="tip-item"><div class="tip-icon">💰</div><div><div class="tip-label">Μετρητά</div><div class="tip-text">Sweet Narcisse (Κολμάρ) + Gaststätte Bootshaus (Titisee): ΜΟΝΟ μετρητά. Βγάλε €100+ μετρητά.</div></div></div>
+    <div class="tip-item"><div class="tip-icon">🎫</div><div><div class="tip-label">Zurich Card</div><div class="tip-text">Αγόρασε στο αεροδρόμιο Ημέρα 6. Εξοικονομεί 200+ CHF για 7 άτομα (FIFA + Fraumünster + βαρκάδα + μεταφορές).</div></div></div>
+    <div class="tip-item"><div class="tip-icon">🏊</div><div><div class="tip-label">HochschwarzwaldCard</div><div class="tip-text">Καλύπτει: Steinwasen · Βαρκάδα Titisee · Spasspark · Fundorena 60'. Έρχεται ηλεκτρονικά λίγες μέρες πριν.</div></div></div>
+    <div class="tip-item"><div class="tip-icon">📱</div><div><div class="tip-label">Apps</div><div class="tip-text">Europa Park (VirtualLine) · SBB Mobile (τρένα CH) · Google Maps offline: κατέβασε Αλσατία + Μέλανα Δρυμό.</div></div></div>
+    <div class="tip-item"><div class="tip-icon">🧦</div><div><div class="tip-label">Κάλτσες</div><div class="tip-text">Fundorena: x7 για ΟΛΟΥΣ. Φέρε από σπίτι.</div></div></div>
+    <div class="tip-item"><div class="tip-icon">👕</div><div><div class="tip-label">Αλλαξιές</div><div class="tip-text">Fjord Rafting + Whale Adventures (βρέχεσαι!) · Monkey Mountain (λερώνεσαι). Αλλαξιές στο T6!</div></div></div>
+    <div class="tip-item"><div class="tip-icon">⛽</div><div><div class="tip-label">Καύσιμα Europcar</div><div class="tip-text">Full-to-full: γέμισε AVIA Flughafenstrasse + ΚΡΑΤΑ ΑΠΟΔΕΙΞΗ. Αν γεμίσουν αυτοί: €150-200 παραπάνω!</div></div></div>
+    <div class="tip-item"><div class="tip-icon">💵</div><div><div class="tip-label">CHF Ελβετικά Φράγκα</div><div class="tip-text">Βγάλε CHF για Ημέρες 1 &amp; 6. Ενημέρωσε την τράπεζά σου για CH/DE/FR.</div></div></div>
+    <div class="tip-item"><div class="tip-icon">🌧️</div><div><div class="tip-label">Αδιάβροχα</div><div class="tip-text">Ιούνιος Μέλανας Δρυμός = πιθανή βροχή ανά πάσα στιγμή. Πάρε για ΟΛΟΥΣ, ειδικά Feldberg (1.493μ.).</div></div></div>
+    <div class="tip-item"><div class="tip-icon">🧳</div><div><div class="tip-label">Αποσκευές T6</div><div class="tip-text">1 μεγάλη κοινή + 7 μικρές/cabin bags. Μένει χώρος για αγορές επιστροφής (Lindt, κρασιά Αλσατίας!).</div></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS = {1:'#1B6CA8',2:'#2D7D4F',3:'#B45309',4:'#7C3AED',5:'#9D174D',6:'#0F766E'};
+const DAY_IDS = ['1','2','3','4','5','6','cl','rain','tips'];
+
+// Count activities per day (for progress)
+const DAY_COUNTS = {
+  1: document.querySelectorAll('#panel-1 .srow').length,
+  2: document.querySelectorAll('#panel-2 .srow').length,
+  3: document.querySelectorAll('#panel-3 .srow').length,
+  4: document.querySelectorAll('#panel-4 .srow').length,
+  5: document.querySelectorAll('#panel-5 .srow').length,
+  6: document.querySelectorAll('#panel-6 .srow').length,
+};
+
+let st = JSON.parse(localStorage.getItem('guide2026v13') || '{}');
+function save() { localStorage.setItem('guide2026v13', JSON.stringify(st)); }
+
+// Switch tab
+function sw(id) {
+  DAY_IDS.forEach(d => {
+    document.getElementById(`tab-${d}`).classList.remove('active');
+    document.getElementById(`tab-${d}`).style.background = '';
+    document.getElementById(`tab-${d}`).style.borderColor = '';
+    document.getElementById(`tab-${d}`).style.color = '';
+    document.getElementById(`panel-${d}`).classList.remove('active');
+  });
+  const tab = document.getElementById(`tab-${id}`);
+  tab.classList.add('active');
+  if (COLORS[id]) { tab.style.background = COLORS[id]; tab.style.borderColor = COLORS[id]; tab.style.color = '#fff'; }
+  document.getElementById(`panel-${id}`).classList.add('active');
+  tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+
+// Toggle schedule row
+function tog(row, key) {
+  const done = st[key] = !st[key];
+  save();
+  const check = row.querySelector('.s-check');
+  if (done) { row.classList.add('done'); check.textContent='✓'; check.style.background='#15803D'; check.style.borderColor='#15803D'; check.style.color='#fff'; }
+  else { row.classList.remove('done'); check.textContent=''; check.style.background=''; check.style.borderColor=''; check.style.color=''; }
+  row.classList.add('pop'); setTimeout(()=>row.classList.remove('pop'),220);
+  updateProgress();
+  if(done) toast('✅ Ολοκληρώθηκε!');
+}
+
+// Toggle action row
+function togA(row, key) {
+  if(row.querySelector('.a-confirmed')) return; // pre-confirmed, skip toggle
+  const done = st[key] = !st[key];
+  save();
+  const check = row.querySelector('.a-check');
+  if (done) { row.classList.add('done'); check.textContent='✓'; check.style.background='#15803D'; check.style.borderColor='#15803D'; check.style.color='#fff'; }
+  else { row.classList.remove('done'); check.textContent=''; check.style.background=''; check.style.borderColor=''; check.style.color=''; }
+  row.classList.add('pop'); setTimeout(()=>row.classList.remove('pop'),220);
+  if(done) toast('✅ Action ολοκληρώθηκε!');
+}
+
+// Toggle checklist row
+function togCL(row, key) {
+  if(row.querySelector('.badge-confirmed') && row.classList.contains('done')) return; // pre-confirmed
+  const done = st[key] = !st[key];
+  save();
+  const check = row.querySelector('.cl-check');
+  if (done) { row.classList.add('done'); check.textContent='✓'; check.style.background='#15803D'; check.style.borderColor='#15803D'; check.style.color='#fff'; }
+  else { row.classList.remove('done'); check.textContent=''; check.style.background=''; check.style.borderColor=''; check.style.color=''; }
+  row.classList.add('pop'); setTimeout(()=>row.classList.remove('pop'),220);
+  if(done) toast('✅ Checklist item ολοκληρώθηκε!');
+}
+
+function updateProgress() {
+  let totalDone = 0, totalAll = 0;
+  [1,2,3,4,5,6].forEach(d => {
+    const rows = document.querySelectorAll(`#panel-${d} .srow`);
+    let done = 0;
+    rows.forEach(r => { if(r.classList.contains('done')) done++; });
+    const pct = rows.length ? Math.round(done/rows.length*100) : 0;
+    const bar = document.getElementById(`dp-${d}`);
+    if(bar) bar.style.width = pct+'%';
+    const tp = document.getElementById(`tp-${d}`);
+    if(tp) tp.textContent = `${done}/${rows.length}`;
+    totalDone += done; totalAll += rows.length;
+  });
+  const gpct = totalAll ? Math.round(totalDone/totalAll*100) : 0;
+  document.getElementById('gbar').style.width = gpct+'%';
+  document.getElementById('glbl').textContent = `${totalDone} / ${totalAll} δραστηριότητες ολοκληρώθηκαν`;
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+// Restore state on load
+function restoreState() {
+  Object.keys(st).forEach(key => {
+    if(!st[key]) return;
+    // Schedule rows
+    const check = document.getElementById(key);
+    if(check && check.classList.contains('s-check')) {
+      const row = check.closest('.srow');
+      if(row){ row.classList.add('done'); check.textContent='✓'; check.style.background='#15803D'; check.style.borderColor='#15803D'; check.style.color='#fff'; }
+    }
+    // Action rows
+    if(check && check.classList.contains('a-check') && !check.classList.contains('a-confirmed')) {
+      const row = check.closest('.arow');
+      if(row){ row.classList.add('done'); check.textContent='✓'; check.style.background='#15803D'; check.style.borderColor='#15803D'; check.style.color='#fff'; }
+    }
+    // CL rows
+    if(check && check.classList.contains('cl-check')) {
+      const row = check.closest('.cl-row');
+      if(row && !row.querySelector('.badge-confirmed')){ row.classList.add('done'); check.textContent='✓'; check.style.background='#15803D'; check.style.borderColor='#15803D'; check.style.color='#fff'; }
+    }
+  });
+  updateProgress();
+}
+
+// Init tab colors
+document.getElementById('tab-1').style.background = COLORS[1];
+document.getElementById('tab-1').style.borderColor = COLORS[1];
+document.getElementById('tab-1').style.color = '#fff';
+
+restoreState();
+</script>
+</body>
+</html>
